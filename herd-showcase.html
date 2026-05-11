@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Herd — Women's Health Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #04060c;
+    --bg2: #070b14;
+    --surface: #0c1120;
+    --surface2: #111827;
+    --accent: #7ee8b8;
+    --accent2: #3b9cff;
+    --accent3: #c084fc;
+    --gold: #e8c97e;
+    --text: #e8edf5;
+    --text-muted: #7a8aa0;
+    --text-dim: #3a4a60;
+    --border: rgba(126,232,184,0.12);
+    --border2: rgba(255,255,255,0.06);
+    --glow: rgba(126,232,184,0.15);
+    --glow2: rgba(59,156,255,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.4;
+  }
+
+  /* ── GRID BG ── */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(126,232,184,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(126,232,184,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ── FLOATING ORBS ── */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); pointer-events: none; z-index: 0;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 500px; height: 500px; top: -100px; left: -100px; background: radial-gradient(circle, rgba(126,232,184,0.08), transparent 70%); animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; bottom: 10%; right: -80px; background: radial-gradient(circle, rgba(59,156,255,0.08), transparent 70%); animation-delay: -7s; }
+  .orb-3 { width: 350px; height: 350px; top: 50%; left: 40%; background: radial-gradient(circle, rgba(192,132,252,0.06), transparent 70%); animation-delay: -14s; }
+
+  @keyframes drift {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px, 50px) scale(1.1); }
+  }
+
+  /* ── LAYOUT ── */
+  .wrap { position: relative; z-index: 1; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 40px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 24px 0;
+    background: linear-gradient(to bottom, rgba(4,6,12,0.95), transparent);
+    backdrop-filter: blur(12px);
+  }
+  .nav-inner {
+    max-width: 1160px; margin: 0 auto; padding: 0 40px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 600; letter-spacing: 4px;
+    color: var(--accent); text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(126,232,184,0.4);
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px;
+    color: var(--text-muted); text-decoration: none; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: transparent; border: 1px solid var(--accent);
+    color: var(--accent) !important; padding: 8px 20px; border-radius: 2px;
+    transition: background 0.3s, box-shadow 0.3s !important;
+  }
+  .nav-cta:hover { background: rgba(126,232,184,0.1) !important; box-shadow: 0 0 20px rgba(126,232,184,0.2) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 120px 0 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 28px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .hero-eyebrow-line {
+    width: 40px; height: 1px; background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .hero-eyebrow span {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(64px, 9vw, 120px);
+    font-weight: 300; line-height: 0.9;
+    letter-spacing: -2px; margin-bottom: 16px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--accent);
+    text-shadow: 0 0 60px rgba(126,232,184,0.3);
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 300; font-style: italic;
+    color: var(--text-muted); max-width: 560px;
+    line-height: 1.6; margin-bottom: 48px;
+    animation: fadeUp 0.8s ease 0.35s both;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+  .btn-primary {
+    background: var(--accent); color: #04060c;
+    font-family: 'Syne', sans-serif; font-size: 12px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 16px 36px; border: none; cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .btn-primary:hover { box-shadow: 0 0 40px rgba(126,232,184,0.4); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    font-family: 'Syne', sans-serif; font-size: 12px;
+    font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    padding: 15px 36px; border: 1px solid var(--border2); cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-meta {
+    position: absolute; right: 40px; bottom: 80px;
+    display: flex; flex-direction: column; gap: 8px;
+    animation: fadeIn 1s ease 0.8s both;
+  }
+  .hero-stat {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .hero-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 600; color: var(--accent);
+  }
+  .hero-stat-label {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase;
+  }
+  .hero-divider { width: 100%; height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 120px 0; position: relative; }
+  .section-label {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .section-label span {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+  }
+  .section-label::before {
+    content: ''; width: 24px; height: 1px;
+    background: var(--accent);
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: var(--text-dim);
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300; line-height: 1.1; letter-spacing: -1px;
+  }
+  h2 em { font-style: italic; color: var(--accent); }
+  .section-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300; font-style: italic;
+    color: var(--text-muted); line-height: 1.7; max-width: 600px;
+    margin-top: 20px;
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center; margin-top: 80px;
+  }
+  .about-visual {
+    position: relative; height: 420px;
+  }
+  .about-card {
+    position: absolute; background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px; border-radius: 2px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .about-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .about-card-1 { top: 0; left: 0; right: 60px; }
+  .about-card-2 { bottom: 0; left: 60px; right: 0; }
+  .about-card-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(126,232,184,0.2), rgba(59,156,255,0.1));
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 16px;
+  }
+  .about-card h3 {
+    font-family: 'Syne', sans-serif; font-size: 14px;
+    font-weight: 700; letter-spacing: 1px; color: var(--text);
+    margin-bottom: 8px; text-transform: uppercase;
+  }
+  .about-card p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--text-muted); line-height: 1.6;
+  }
+  .about-pillars { display: flex; flex-direction: column; gap: 24px; }
+  .pillar {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 24px; border: 1px solid var(--border2);
+    border-left: 3px solid var(--accent); background: rgba(255,255,255,0.01);
+    transition: background 0.3s;
+  }
+  .pillar:hover { background: rgba(126,232,184,0.03); }
+  .pillar-num {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--accent); letter-spacing: 1px; flex-shrink: 0; padding-top: 3px;
+  }
+  .pillar-content h4 {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .pillar-content p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--text-muted); line-height: 1.6;
+  }
+
+  /* ── FEATURES ── */
+  .features { background: var(--bg2); }
+  .features-tabs {
+    display: flex; gap: 0; margin-top: 60px;
+    border-bottom: 1px solid var(--border2); flex-wrap: wrap;
+  }
+  .tab {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); padding: 14px 28px;
+    cursor: pointer; transition: all 0.3s; border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .features-panels { margin-top: 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border2); border: 1px solid var(--border2);
+  }
+  .feature-item {
+    background: var(--bg2); padding: 36px 32px;
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-item::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .feature-item:hover::before { transform: scaleX(1); }
+  .feature-item:hover { background: rgba(126,232,184,0.03); }
+  .feature-icon {
+    font-size: 24px; margin-bottom: 16px;
+    display: block;
+  }
+  .feature-item h4 {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text); margin-bottom: 10px;
+  }
+  .feature-item p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--text-muted); line-height: 1.6;
+  }
+
+  /* ── TECH ── */
+  .tech-intro-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 80px;
+  }
+  .tech-stack-group { margin-bottom: 40px; }
+  .tech-category {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tech-tag {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 1px; color: var(--text-muted);
+    padding: 6px 14px; border: 1px solid var(--border2);
+    transition: all 0.3s; cursor: default;
+  }
+  .tech-tag:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(126,232,184,0.05);
+    box-shadow: 0 0 16px rgba(126,232,184,0.1);
+  }
+  .tech-highlight {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 40px; border-radius: 2px; position: relative; overflow: hidden;
+  }
+  .tech-highlight::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; bottom: 0; width: 3px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+  }
+  .tech-highlight h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 400; margin-bottom: 16px;
+  }
+  .tech-highlight p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; color: var(--text-muted); line-height: 1.7;
+  }
+  .arch-diagram {
+    display: flex; flex-direction: column; gap: 12px; margin-top: 32px;
+  }
+  .arch-layer {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px; background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border2); border-radius: 2px;
+    transition: border-color 0.3s;
+  }
+  .arch-layer:hover { border-color: rgba(126,232,184,0.2); }
+  .arch-layer-icon { font-size: 16px; width: 32px; text-align: center; }
+  .arch-layer-name {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; flex: 1;
+  }
+  .arch-layer-tech {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-dim); letter-spacing: 1px;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { background: var(--bg2); }
+  .timeline-track {
+    position: relative; margin-top: 80px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  }
+  .timeline-track::before {
+    content: ''; position: absolute;
+    top: 32px; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent3), var(--accent), transparent);
+    opacity: 0.4;
+  }
+  .timeline-phase {
+    padding: 0 20px; padding-top: 80px; position: relative;
+    text-align: center;
+  }
+  .timeline-dot {
+    position: absolute; top: 24px; left: 50%;
+    transform: translateX(-50%);
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent);
+    box-shadow: 0 0 16px rgba(126,232,184,0.4);
+    z-index: 1;
+  }
+  .timeline-phase:nth-child(2) .timeline-dot { border-color: var(--accent2); box-shadow: 0 0 16px rgba(59,156,255,0.4); }
+  .timeline-phase:nth-child(3) .timeline-dot { border-color: var(--accent3); box-shadow: 0 0 16px rgba(192,132,252,0.4); }
+  .timeline-phase:nth-child(4) .timeline-dot { border-color: var(--gold); box-shadow: 0 0 16px rgba(232,201,126,0.4); }
+  .phase-num {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: var(--accent); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .timeline-phase:nth-child(2) .phase-num { color: var(--accent2); }
+  .timeline-phase:nth-child(3) .phase-num { color: var(--accent3); }
+  .timeline-phase:nth-child(4) .phase-num { color: var(--gold); }
+  .timeline-phase h3 {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text); margin-bottom: 10px;
+  }
+  .timeline-phase p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; color: var(--text-muted); line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .phase-duration {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 1px; color: var(--text-dim);
+  }
+
+  /* ── PRICING ── */
+  .pricing-header { max-width: 700px; }
+  .pricing-grid {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 80px;
+  }
+  .price-breakdown {
+    background: var(--surface); border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .price-breakdown-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(126,232,184,0.04);
+  }
+  .price-breakdown-header h3 {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+  }
+  .price-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 24px 32px; border-bottom: 1px solid var(--border2);
+    transition: background 0.3s;
+  }
+  .price-row:hover { background: rgba(255,255,255,0.02); }
+  .price-row:last-child { border-bottom: none; }
+  .price-phase {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .price-name {
+    font-family: 'Syne', sans-serif; font-size: 14px;
+    font-weight: 600; color: var(--text); margin-bottom: 4px;
+  }
+  .price-tech {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-dim); letter-spacing: 1px;
+  }
+  .price-right { text-align: right; flex-shrink: 0; margin-left: 24px; }
+  .price-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 600; color: var(--text);
+  }
+  .price-days {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-muted); letter-spacing: 1px;
+  }
+  .price-total-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 32px;
+    background: linear-gradient(135deg, rgba(126,232,184,0.08), rgba(59,156,255,0.04));
+    border-top: 1px solid rgba(126,232,184,0.2);
+  }
+  .price-total-label {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text);
+  }
+  .price-total-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px; font-weight: 600; color: var(--accent);
+    text-shadow: 0 0 30px rgba(126,232,184,0.3);
+  }
+  .price-total-days {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--text-muted); letter-spacing: 1px; text-align: right;
+  }
+  .price-sidebar { display: flex; flex-direction: column; gap: 24px; }
+  .info-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 28px;
+  }
+  .info-card h4 {
+    font-family: 'Syne', sans-serif; font-size: 11px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .info-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .info-card li {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--text-muted);
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .info-card li::before {
+    content: '—'; color: var(--accent); flex-shrink: 0;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+  }
+
+  /* ── EXTRAS ── */
+  .extras-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border2); border: 1px solid var(--border2);
+    margin-top: 60px;
+  }
+  .extra-item {
+    background: var(--bg); padding: 28px 24px;
+    transition: background 0.3s;
+  }
+  .extra-item:hover { background: rgba(126,232,184,0.03); }
+  .extra-service {
+    font-family: 'Syne', sans-serif; font-size: 12px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .extra-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; color: var(--accent);
+  }
+  .extra-note {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-dim); letter-spacing: 1px; margin-top: 4px;
+  }
+
+  /* ── PROCESS ── */
+  .process { background: var(--bg2); }
+  .process-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+    background: var(--border2); border: 1px solid var(--border2);
+    margin-top: 80px;
+  }
+  .process-item {
+    background: var(--bg2); padding: 48px;
+    position: relative; overflow: hidden; transition: background 0.3s;
+  }
+  .process-item:hover { background: rgba(126,232,184,0.02); }
+  .process-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px; font-weight: 600; line-height: 1;
+    color: rgba(126,232,184,0.06);
+    position: absolute; top: 24px; right: 32px;
+    pointer-events: none;
+  }
+  .process-item h3 {
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .process-item p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; color: var(--text-muted); line-height: 1.6;
+    max-width: 400px;
+  }
+
+  /* ── SECURITY ── */
+  .security-row {
+    display: flex; gap: 24px; margin-top: 60px; flex-wrap: wrap;
+  }
+  .security-badge {
+    display: flex; align-items: center; gap: 12px;
+    padding: 20px 28px; border: 1px solid var(--border);
+    background: rgba(126,232,184,0.03); flex: 1; min-width: 200px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .security-badge:hover {
+    border-color: rgba(126,232,184,0.3);
+    box-shadow: 0 0 30px rgba(126,232,184,0.08);
+  }
+  .security-badge-icon { font-size: 20px; }
+  .security-badge-text {
+    font-family: 'Syne', sans-serif; font-size: 12px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text);
+  }
+
+  /* ── TEAM ── */
+  .team-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 48px; display: flex; gap: 48px; align-items: center;
+    margin-top: 80px;
+  }
+  .team-avatar {
+    width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(126,232,184,0.2), rgba(59,156,255,0.15));
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600;
+    color: var(--accent);
+  }
+  .team-info h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 400; margin-bottom: 8px;
+  }
+  .team-role {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+  }
+  .team-info p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; color: var(--text-muted); line-height: 1.6; max-width: 560px;
+  }
+
+  /* ── FOOTER / CTA ── */
+  .cta-section {
+    text-align: center; padding: 160px 0 80px;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(126,232,184,0.05), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 { font-size: clamp(40px, 6vw, 80px); }
+  .cta-section .section-intro { margin: 20px auto 48px; text-align: center; }
+  footer {
+    border-top: 1px solid var(--border2); padding: 40px 0;
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 600; letter-spacing: 4px;
+    color: var(--accent); opacity: 0.5;
+  }
+  .footer-tagline {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(126,232,184,0.3); border-radius: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .about-grid, .tech-intro-grid, .pricing-grid, .timeline-track { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .extras-grid { grid-template-columns: 1fr 1fr; }
+    .process-grid { grid-template-columns: 1fr; }
+    .hero-meta { display: none; }
+    .nav-links { display: none; }
+    .team-card { flex-direction: column; padding: 32px; }
+    .timeline-track::before { display: none; }
+    .timeline-phase { padding-top: 60px; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 20px; }
+    .features-grid, .extras-grid { grid-template-columns: 1fr; }
+    section { padding: 80px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">Herd</div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#tech">Technology</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact" class="nav-cta">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-line"></div>
+        <span>Non-Profit Mobile Health Platform</span>
+      </div>
+      <h1 class="hero-title">
+        Health.<br>
+        Community.<br>
+        <em>Empowerment.</em>
+      </h1>
+      <p class="hero-subtitle">
+        A safe, expert-backed platform dedicated to women's sexual and reproductive health — built with privacy, dignity, and care at its core.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary">View Proposal</button>
+        <button class="btn-outline">Explore Features</button>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-stat">
+        <span class="hero-stat-num">$3,800</span>
+        <span class="hero-stat-label">Total Investment</span>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">90</span>
+        <span class="hero-stat-label">Days to Launch</span>
+      </div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">4</span>
+        <span class="hero-stat-label">Development Phases</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-label"><span>01 — Overview</span></div>
+      <h2>What is <em>Herd?</em></h2>
+      <p class="section-intro">
+        A purpose-built digital health space where women find expert guidance, community support, and the freedom to ask questions without judgment.
+      </p>
+      <div class="about-grid">
+        <div class="about-visual">
+          <div class="about-card about-card-1">
+            <div class="about-card-icon">🩺</div>
+            <h3>Doctor-Moderated Q&A</h3>
+            <p>Verified medical professionals respond to community questions, prioritised by user upvotes for maximum relevance.</p>
+          </div>
+          <div class="about-card about-card-2">
+            <div class="about-card-icon">🔒</div>
+            <h3>Anonymous & Safe</h3>
+            <p>Full anonymous posting and granular privacy controls ensure users always feel protected sharing sensitive information.</p>
+          </div>
+        </div>
+        <div class="about-pillars">
+          <div class="pillar">
+            <span class="pillar-num">01</span>
+            <div class="pillar-content">
+              <h4>Expert-Backed Information</h4>
+              <p>Break down stigma around sexual and reproductive health with medically verified guidance from trusted professionals.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">02</span>
+            <div class="pillar-content">
+              <h4>Community-Driven Platform</h4>
+              <p>Foster open, inclusive discussions in a moderated environment where every voice matters and upvoting surfaces what's most helpful.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">03</span>
+            <div class="pillar-content">
+              <h4>Full Data Sovereignty</h4>
+              <p>Users retain complete control over their data with transparent privacy settings and the right to delete everything at any time.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">04</span>
+            <div class="pillar-content">
+              <h4>iOS & Android Native</h4>
+              <p>Built for both major platforms using Flutter or React Native for a seamless, performant cross-platform experience.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-label"><span>02 — Features</span></div>
+      <h2>Built for <em>every role</em></h2>
+      <p class="section-intro">A thoughtfully designed experience for users, healthcare experts, and platform administrators.</p>
+
+      <div class="features-tabs">
+        <div class="tab active" onclick="showPanel('users', this)">👤 General Users</div>
+        <div class="tab" onclick="showPanel('doctors', this)">🩺 Doctors & Experts</div>
+        <div class="tab" onclick="showPanel('admin', this)">🛠️ Admin Panel</div>
+        <div class="tab" onclick="showPanel('premium', this)">💎 Premium Members</div>
+      </div>
+
+      <div class="features-panels">
+        <div class="panel active" id="panel-users">
+          <div class="features-grid">
+            <div class="feature-item"><span class="feature-icon">📧</span><h4>Flexible Registration</h4><p>Sign up via email, social media, or explore anonymously as a guest — frictionless onboarding from day one.</p></div>
+            <div class="feature-item"><span class="feature-icon">🕶️</span><h4>Anonymous Posting</h4><p>Ask sensitive questions without fear. Anonymous posting reduces stigma and encourages genuine, open discussions.</p></div>
+            <div class="feature-item"><span class="feature-icon">⬆️</span><h4>Community Upvoting</h4><p>Upvote questions and answers so the most relevant, helpful content rises to the top of the feed naturally.</p></div>
+            <div class="feature-item"><span class="feature-icon">🔍</span><h4>Smart Search & Filter</h4><p>Discover content by topic or medical condition with intelligent search and category-based filtering.</p></div>
+            <div class="feature-item"><span class="feature-icon">📊</span><h4>Personalised Dashboard</h4><p>A curated experience based on your interests, activity, and health topics that matter most to you.</p></div>
+            <div class="feature-item"><span class="feature-icon">🔐</span><h4>Data Control</h4><p>Full control over personal data and privacy settings — including complete account and data deletion on request.</p></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-doctors">
+          <div class="features-grid">
+            <div class="feature-item"><span class="feature-icon">✅</span><h4>Verified Profiles</h4><p>Expert profiles go through a rigorous verification process to ensure users receive only trustworthy medical guidance.</p></div>
+            <div class="feature-item"><span class="feature-icon">💬</span><h4>Public Q&A Responses</h4><p>Answer community questions in a transparent public format, building trust while expanding access to expertise.</p></div>
+            <div class="feature-item"><span class="feature-icon">📌</span><h4>Upvote Prioritisation</h4><p>Focus your time on the most upvoted questions to have the greatest possible impact on the community.</p></div>
+            <div class="feature-item"><span class="feature-icon">✏️</span><h4>Edit & Delete Responses</h4><p>Maintain accuracy and relevance by editing or removing responses as medical guidance evolves.</p></div>
+            <div class="feature-item"><span class="feature-icon">⭐</span><h4>Ratings & Feedback</h4><p>View community ratings to understand your impact and continuously improve the quality of your answers.</p></div>
+            <div class="feature-item"><span class="feature-icon">📅</span><h4>Schedule Management</h4><p>Manage availability and response times through integrated calendar tools for organised expert engagement.</p></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-admin">
+          <div class="features-grid">
+            <div class="feature-item"><span class="feature-icon">👥</span><h4>User Management</h4><p>Approve or block users based on community guidelines to maintain a respectful, safe environment for all.</p></div>
+            <div class="feature-item"><span class="feature-icon">🛡️</span><h4>Content Moderation</h4><p>Review and moderate submitted questions and responses to uphold community standards at scale.</p></div>
+            <div class="feature-item"><span class="feature-icon">🏥</span><h4>Expert Verification</h4><p>Vet and approve medical professionals to ensure only qualified experts engage with health questions.</p></div>
+            <div class="feature-item"><span class="feature-icon">📈</span><h4>Analytics Dashboard</h4><p>Monitor engagement metrics, health trends, and usage patterns through a comprehensive admin analytics suite.</p></div>
+            <div class="feature-item"><span class="feature-icon">📋</span><h4>Report Generation</h4><p>Generate detailed reports on usage, top questions, and trending health topics to guide platform direction.</p></div>
+            <div class="feature-item"><span class="feature-icon">🔏</span><h4>Policy Enforcement</h4><p>Manage and enforce privacy and security policies platform-wide with granular administrative controls.</p></div>
+          </div>
+        </div>
+        <div class="panel" id="panel-premium">
+          <div class="features-grid">
+            <div class="feature-item"><span class="feature-icon">🎓</span><h4>Exclusive Content</h4><p>Access premium webinars, expert guides, and in-depth articles not available to standard members.</p></div>
+            <div class="feature-item"><span class="feature-icon">⚡</span><h4>Priority Medical Access</h4><p>Jump the queue with prioritised access to medical professionals for faster, more personalised responses.</p></div>
+            <div class="feature-item"><span class="feature-icon">🔒</span><h4>Enhanced Privacy</h4><p>Advanced privacy controls for users who require an additional layer of anonymity and data protection.</p></div>
+            <div class="feature-item"><span class="feature-icon">🔔</span><h4>Smart Notifications</h4><p>Customisable alerts for answers to your questions, trending topics, and upcoming live expert sessions.</p></div>
+            <div class="feature-item"><span class="feature-icon">🎙️</span><h4>Live Sessions</h4><p>Join exclusive live Q&A sessions with medical professionals on trending reproductive health topics.</p></div>
+            <div class="feature-item"><span class="feature-icon">💳</span><h4>Stripe-Powered Billing</h4><p>Seamless, secure premium subscription management through Stripe's trusted payment infrastructure.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- TECH -->
+  <section id="tech">
+    <div class="container">
+      <div class="section-label"><span>03 — Technology</span></div>
+      <h2>A <em>modern</em> stack,<br>built to scale</h2>
+      <div class="tech-intro-grid">
+        <div>
+          <div class="tech-stack-group">
+            <div class="tech-category">Frontend</div>
+            <div class="tech-tags">
+              <span class="tech-tag">Flutter</span>
+              <span class="tech-tag">React Native</span>
+              <span class="tech-tag">Next.js</span>
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">TypeScript</span>
+              <span class="tech-tag">Figma</span>
+            </div>
+          </div>
+          <div class="tech-stack-group">
+            <div class="tech-category">Backend</div>
+            <div class="tech-tags">
+              <span class="tech-tag">Node.js</span>
+              <span class="tech-tag">Express.js</span>
+              <span class="tech-tag">Socket.io</span>
+              <span class="tech-tag">JWT Auth</span>
+              <span class="tech-tag">REST API</span>
+            </div>
+          </div>
+          <div class="tech-stack-group">
+            <div class="tech-category">Database</div>
+            <div class="tech-tags">
+              <span class="tech-tag">PostgreSQL</span>
+              <span class="tech-tag">MongoDB</span>
+              <span class="tech-tag">AWS RDS</span>
+              <span class="tech-tag">Cloud SQL</span>
+            </div>
+          </div>
+          <div class="tech-stack-group">
+            <div class="tech-category">Infrastructure</div>
+            <div class="tech-tags">
+              <span class="tech-tag">AWS / GCP</span>
+              <span class="tech-tag">Kubernetes</span>
+              <span class="tech-tag">Helm</span>
+              <span class="tech-tag">CI/CD Pipeline</span>
+              <span class="tech-tag">DigitalOcean</span>
+            </div>
+          </div>
+          <div class="tech-stack-group">
+            <div class="tech-category">Integrations</div>
+            <div class="tech-tags">
+              <span class="tech-tag">Stripe API</span>
+              <span class="tech-tag">Map API</span>
+              <span class="tech-tag">Calendar API</span>
+              <span class="tech-tag">NLP / AI</span>
+              <span class="tech-tag">Verification API</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <div class="tech-highlight">
+            <h3>AI-Powered Classification</h3>
+            <p>Natural Language Processing automatically categorises incoming questions, routing them to the most relevant medical specialists and improving community discovery.</p>
+          </div>
+          <div class="arch-diagram">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Architecture Layers</div>
+            <div class="arch-layer"><span class="arch-layer-icon">📱</span><span class="arch-layer-name">Mobile App</span><span class="arch-layer-tech">Flutter / RN</span></div>
+            <div class="arch-layer"><span class="arch-layer-icon">🖥️</span><span class="arch-layer-name">Admin Dashboard</span><span class="arch-layer-tech">Next.js</span></div>
+            <div class="arch-layer"><span class="arch-layer-icon">⚡</span><span class="arch-layer-name">API Gateway</span><span class="arch-layer-tech">Node / Express</span></div>
+            <div class="arch-layer"><span class="arch-layer-icon">💾</span><span class="arch-layer-name">Data Layer</span><span class="arch-layer-tech">PostgreSQL + MongoDB</span></div>
+            <div class="arch-layer"><span class="arch-layer-icon">☁️</span><span class="arch-layer-name">Cloud Infra</span><span class="arch-layer-tech">AWS / K8s / Helm</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="security-row" style="margin-top:60px;">
+        <div class="security-badge"><span class="security-badge-icon">🔐</span><span class="security-badge-text">JWT Authentication</span></div>
+        <div class="security-badge"><span class="security-badge-icon">🛡️</span><span class="security-badge-text">Data Encryption</span></div>
+        <div class="security-badge"><span class="security-badge-icon">🔒</span><span class="security-badge-text">Secure API Comms</span></div>
+        <div class="security-badge"><span class="security-badge-icon">🔍</span><span class="security-badge-text">Regular Security Audits</span></div>
+        <div class="security-badge"><span class="security-badge-icon">📜</span><span class="security-badge-text">NDA Protected</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- TIMELINE -->
+  <section class="timeline" id="timeline">
+    <div class="container">
+      <div class="section-label"><span>04 — Milestones</span></div>
+      <h2>From concept<br>to <em>launch</em></h2>
+      <div class="timeline-track">
+        <div class="timeline-phase">
+          <div class="timeline-dot"></div>
+          <div class="phase-num">Phase 01</div>
+          <h3>UX / UI Design</h3>
+          <p>Complete mobile app and admin dashboard design in Figma. User flows, wireframes, and high-fidelity screens.</p>
+          <div class="phase-duration">25 days · $1,000</div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-dot"></div>
+          <div class="phase-num">Phase 02</div>
+          <h3>Frontend Dev</h3>
+          <p>Design implementation across Flutter/React Native mobile app and Next.js web dashboard.</p>
+          <div class="phase-duration">30 days · $1,100</div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-dot"></div>
+          <div class="phase-num">Phase 03</div>
+          <h3>Backend & DevOps</h3>
+          <p>Full API development, database setup, integrations, CI/CD pipeline, and Kubernetes orchestration.</p>
+          <div class="phase-duration">35 days · $1,500</div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-dot"></div>
+          <div class="phase-num">Phase 04</div>
+          <h3>QA & Publishing</h3>
+          <p>Rigorous quality assurance, manual and automated testing, then publishing to App Store and Google Play.</p>
+          <div class="phase-duration">Per policy · $200</div>
+        </div>
+      </div>
+      <div style="margin-top:40px;padding:24px 32px;border:1px solid rgba(232,201,126,0.2);background:rgba(232,201,126,0.03);">
+        <p style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;">
+          ⚠️ &nbsp;Note: iOS and Android publishing requires 18+ additional days after development completion due to App Store review policies.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-label"><span>05 — Investment</span></div>
+      <div class="pricing-header">
+        <h2>Transparent<br><em>pricing</em></h2>
+        <p class="section-intro">A complete, production-ready platform — from design to App Store — for a fixed investment.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-breakdown">
+          <div class="price-breakdown-header">
+            <h3>Project Cost Breakdown</h3>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-phase">Phase 01</div>
+              <div class="price-name">UX / UI Design</div>
+              <div class="price-tech">Figma · Mobile App + Admin Dashboard</div>
+            </div>
+            <div class="price-right">
+              <div class="price-amount">$1,000</div>
+              <div class="price-days">25 days</div>
+            </div>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-phase">Phase 02</div>
+              <div class="price-name">Frontend Development</div>
+              <div class="price-tech">Flutter · React.js / Next.js</div>
+            </div>
+            <div class="price-right">
+              <div class="price-amount">$1,100</div>
+              <div class="price-days">30 days</div>
+            </div>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-phase">Phase 03</div>
+              <div class="price-name">Backend & API Integration</div>
+              <div class="price-tech">Node.js · Express · MongoDB · PostgreSQL</div>
+            </div>
+            <div class="price-right">
+              <div class="price-amount">$1,200</div>
+              <div class="price-days">30 days</div>
+            </div>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-phase">Phase 04</div>
+              <div class="price-name">DevOps Infrastructure</div>
+              <div class="price-tech">Kubernetes · Helm · CI/CD Pipeline</div>
+            </div>
+            <div class="price-right">
+              <div class="price-amount">$300</div>
+              <div class="price-days">5 days</div>
+            </div>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-phase">Phase 05</div>
+              <div class="price-name">QA Testing & Publishing</div>
+              <div class="price-tech">iOS App Store + Google Play</div>
+            </div>
+            <div class="price-right">
+              <div class="price-amount">$200</div>
+              <div class="price-days">Per policy</div>
+            </div>
+          </div>
+          <div class="price-total-row">
+            <div>
+              <div class="price-total-label">Total Investment</div>
+              <div class="price-total-days">90 day development window</div>
+            </div>
+            <div class="price-total-amount">$3,800</div>
+          </div>
+        </div>
+        <div class="price-sidebar">
+          <div class="info-card">
+            <h4>What's Included</h4>
+            <ul>
+              <li>Complete application per requirements</li>
+              <li>Full backend source code ownership</li>
+              <li>APK file for frontend</li>
+              <li>UI/UX design files with source</li>
+              <li>Weekly progress meetings</li>
+              <li>4 months free post-launch support</li>
+              <li>NDA & full IP ownership</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>Development Process</h4>
+            <ul>
+              <li>Agile sprints with weekly feedback</li>
+              <li>10–15 member dedicated team</li>
+              <li>Staging environment previews</li>
+              <li>Manual + automated QA testing</li>
+              <li>GMT+6 timezone · 10am–6pm</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>Hosting Options</h4>
+            <ul>
+              <li>DigitalOcean from $5/month</li>
+              <li>AWS free tier available</li>
+              <li>Registered in your name</li>
+              <li>Domain guidance included</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:80px;">
+        <div class="section-label"><span>Additional Services</span></div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:8px;">Optional <em style="font-style:italic;color:var(--accent);">add-ons</em></h3>
+        <div class="extras-grid">
+          <div class="extra-item"><div class="extra-service">Logo Design</div><div class="extra-price">$200</div></div>
+          <div class="extra-item"><div class="extra-service">App Store Fee</div><div class="extra-price">$99<span style="font-size:14px;color:var(--text-muted)">/yr</span></div><div class="extra-note">Apple Developer</div></div>
+          <div class="extra-item"><div class="extra-service">Google Play Fee</div><div class="extra-price">$25</div><div class="extra-note">One-time payment</div></div>
+          <div class="extra-item"><div class="extra-service">Post-Launch Support</div><div class="extra-price">$200<span style="font-size:14px;color:var(--text-muted)">–300</span></div><div class="extra-note">After 4-month free period</div></div>
+          <div class="extra-item"><div class="extra-service">Extra Language</div><div class="extra-price">$150</div><div class="extra-note">Per language</div></div>
+          <div class="extra-item"><div class="extra-service">Marketing Website</div><div class="extra-price">$400</div><div class="extra-note">1-page landing page</div></div>
+          <div class="extra-item"><div class="extra-service">Promo Video</div><div class="extra-price">$5<span style="font-size:14px;color:var(--text-muted)">/sec</span></div></div>
+          <div class="extra-item"><div class="extra-service">Extra Features</div><div class="extra-price">Custom</div><div class="extra-note">Quoted per scope</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- PROCESS -->
+  <section class="process" id="process">
+    <div class="container">
+      <div class="section-label"><span>06 — How We Work</span></div>
+      <h2>Our <em>process</em></h2>
+      <div class="process-grid">
+        <div class="process-item">
+          <div class="process-num">01</div>
+          <h3>Agile Development</h3>
+          <p>Weekly sprints and structured feedback loops keep the project on track and ensure your vision is accurately reflected at every stage.</p>
+        </div>
+        <div class="process-item">
+          <div class="process-num">02</div>
+          <h3>Dedicated Team</h3>
+          <p>A 10–15 member team of UI/UX designers, frontend & backend engineers, QA testers, and a dedicated project manager assigned exclusively to Herd.</p>
+        </div>
+        <div class="process-item">
+          <div class="process-num">03</div>
+          <h3>Staging Previews</h3>
+          <p>A live staging environment is maintained throughout development so you can review and test the product before each release milestone.</p>
+        </div>
+        <div class="process-item">
+          <div class="process-num">04</div>
+          <h3>Full IP Ownership</h3>
+          <p>Every line of code, design file, and asset is entirely yours. Nothing is shared, reused, or retained — your data remains your property forever.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- TEAM -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-label"><span>07 — Your Partner</span></div>
+      <h2>Meet the <em>team</em></h2>
+      <div class="team-card">
+        <div class="team-avatar">R</div>
+        <div class="team-info">
+          <h3>Rakibul Islam</h3>
+          <div class="team-role">Lead Developer · App Cake · Vetted Pro</div>
+          <p>With 1,100+ completed reviews and vetted pro status on Fiverr, App Cake brings proven expertise in mobile platform development to the Herd project. All communication is managed directly through Fiverr for full transparency and accountability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="section-label" style="justify-content:center;"><span>Ready to begin?</span></div>
+      <h2>Let's build <em>Herd</em><br>together.</h2>
+      <p class="section-intro">
+        A platform that could genuinely change how women access health information. 90 days. $3,800. Full ownership.
+      </p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary">Start the Project</button>
+        <button class="btn-outline">View Portfolio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-copy">© 2025 App Cake · Prepared for Mike Jon</div>
+        <div class="footer-logo">Herd</div>
+        <div class="footer-tagline">Women's Health · Community · Empowerment</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  function showPanel(id, tab) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    tab.classList.add('active');
+  }
+
+  // Subtle scroll-based fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.pillar, .feature-item, .process-item, .timeline-phase, .price-row, .extra-item, .security-badge, .tech-stack-group').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
